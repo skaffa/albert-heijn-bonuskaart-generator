@@ -6,7 +6,8 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@android:style/Theme.Translucent.NoTitleBar">
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+        android:theme="@style/Theme.Bonuskaart">
 
         <!-- Half of the proof that the app and the site belong together.
              The other half is https://skaffa.github.io/.well-known/assetlinks.json -->
@@ -22,7 +23,7 @@
 
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://skaffa.github.io/albert-heijn-bonuskaart-generator/" />
+                android:value="@string/site_url" />
 
             <!-- The page has no dark version, so the system bars stay light in dark mode too -->
             <meta-data
@@ -66,6 +67,21 @@
                     android:host="skaffa.github.io"
                     android:pathPrefix="/albert-heijn-bonuskaart-generator"
                     android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!-- Opens the browser's settings for the site, for example to clear the saved cards.
+             Do not remove it: the library needs it to exist and crashes at launch without it. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:excludeFromRecents="true"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="@string/site_url" />
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
