@@ -70,7 +70,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Opens the browser's settings for the site, for example to clear the saved cards.
+        <!-- Opens the browser's settings for all of skaffa.github.io, so clearing data there affects other projects too.
              Do not remove it: the library needs it to exist and crashes at launch without it. -->
         <activity
             android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
