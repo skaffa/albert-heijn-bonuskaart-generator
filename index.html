@@ -2,514 +2,1153 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Ben je je Albert Heijn Bonuskaart vergeten? Genereer hier direct een geldige Bonuskaart barcode die werkt aan de kassa. Volledig gebaseerd op GTIN-13, met correcte checksum en bekende prefixen.">
   <meta name="keywords" content="Albert Heijn, bonuskaart, bonuskaart vergeten, AH bonuskaart generator, barcode generator, werkende AH barcode, AH klantenkaart, bonuskaart online, digitale bonuskaart, GTIN-13, AH kaart scannen, bonuskaart maken, supermarkt kaart, AH streepjescode, bonus kaart code, geldige bonuskaart genereren, supermarkt barcode tool, EAN13 generator, bonuskaart truc, tijdelijk bonuskaart nummer, snel een bonuskaart">
+  <meta name="theme-color" content="#F3F6F8">
+  <meta name="format-detection" content="telephone=no">
   <title>Bonuskaart Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='15' fill='%2300ADE6'/%3E%3Crect x='8' y='11' width='28' height='22' rx='6' fill='%23fff'/%3E%3Cpath d='M13 16v12M17 16v12M22.5 16v12M27 16v12M31 16v12' stroke='%2326313A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    * {
-      user-select: none;
-      padding: 0;
-      margin: 0;
-      box-sizing: border-box;
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("fonts/source-sans-3.woff2") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
     }
-    
-    body {
+
+    :root {
+      color-scheme: only light;
+      --blue: #00ADE6;        /* shapes and pictures */
+      --blue-strong: #0094CC; /* behind large white labels */
+      --blue-text: #00719F;   /* text on light backgrounds */
+      --blue-tint: #E3F5FC;
+      --orange: #E86C00;
+      --gold: #D89E3C;
+      --red: #C8242C;
+      --ink: #26313A;
+      --muted: #566773;
+      --line: #E5EBEF;
+      --page: #F3F6F8;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 1em;
-      background-color: #0d1117;
-      color: #c9d1d9;
-      font-family: 'Courier New', Courier, monospace;
-      display: flex;
-      flex-direction: column;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    html:has(dialog[open]) {
+      overflow: hidden;
+    }
+
+    body {
+      padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+      background: var(--page);
+      color: var(--ink);
+      font: 400 17px/1.35 "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Sheets open on their title, so nothing is pre-selected or scrolled past */
+    h2:focus-visible {
+      outline: none;
+    }
+
+    .i {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* ---------- Shared controls ---------- */
+
+    .btn {
+      display: inline-flex;
       align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 600;
+      transition: background-color .15s, transform .15s;
+    }
+
+    .btn-main {
+      width: 100%;
+      min-height: 58px;
+      background: var(--blue-strong);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .btn-soft {
+      width: 100%;
+      min-height: 54px;
+      background: var(--page);
+      font-size: 18px;
+    }
+
+    .btn-danger {
+      color: var(--red);
+    }
+
+    .round {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 50%;
+      background: #fff;
+      transition: background-color .15s, transform .15s;
+    }
+
+    .btn:active,
+    .round:active,
+    .chip:active {
+      transform: scale(.95);
+    }
+
+    .btn-main:active {
+      transform: scale(.98);
+    }
+
+    .star[aria-pressed="true"] {
+      color: var(--orange);
+    }
+
+    .star[aria-pressed="true"] .i {
+      fill: currentColor;
+    }
+
+    .ean {
+      white-space: nowrap;
+    }
+
+    .ean span {
+      margin-left: .32em;
+    }
+
+    .label {
+      display: inline-block;
+      padding: 1px 9px 2px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .label-premium {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .label-airmiles {
+      background: var(--blue-tint);
+      color: var(--blue-text);
+    }
+
+    /* ---------- Page ---------- */
+
+    .wrap {
+      width: min(100% - 32px, 460px);
+      margin-inline: auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 0 12px;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      flex: none;
     }
 
     h1 {
-      margin-top: 15px;
-      font-size: 24px;
-      letter-spacing: 1px;
-      text-shadow: 0 0 5px #00bfff;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
     }
 
-    /* Toggle Selector Controls */
-    .toggle-container {
-      margin-top: 20px;
-      display: flex;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .toggle-btn {
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #8b949e;
-      background: transparent;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      box-shadow: none;
-      margin-top: 0;
-      transition: all 0.2s ease;
-    }
-
-    .toggle-btn:hover {
-      transform: none;
-      box-shadow: none;
-      color: #c9d1d9;
-    }
-
-    .toggle-btn.active {
-      color: #0d1117;
-      background: linear-gradient(145deg, #00ffcc, #00bfff);
-      box-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
-    }
-
-    #barcode {
-      background-color: #ffffff;
-      margin-top: 25px;
-      padding: 10px;
-      border-radius: 10px;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
-      width: 90%;
-      max-width: 400px;
-    }
-
-    .action-btn {
-      margin-top: 20px;
-      padding: 12px 28px;
+    .top p {
+      color: var(--blue-text);
       font-size: 16px;
-      font-weight: bold;
-      color: #0d1117;
-      background: linear-gradient(145deg, #00ffcc, #00bfff);
-      border: none;
-      border-radius: 8px;
-      box-shadow: 0 0 10px #00ffc8, 0 0 20px #00bfff inset;
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.2s ease;
+      line-height: 1.2;
     }
 
-    .action-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 15px #00ffc8, 0 0 30px #00bfff inset;
+    .top .round {
+      margin-left: auto;
     }
 
-    /* History Section Styling */
-    .history-container {
-      margin-top: 35px;
-      width: 100%;
-      max-width: 520px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    main {
+      padding-bottom: calc(108px + var(--safe-bottom));
     }
 
-    .history-header {
+    /* ---------- The card ---------- */
+
+    .card {
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 36px;
+      background: var(--blue);
+      box-shadow: 0 20px 32px -22px rgba(0, 78, 112, .7);
+      transition: background-color .3s;
+    }
+
+    .card.is-premium {
+      background: var(--gold);
+    }
+
+    /* Always black on white, whatever theme or contrast mode is on */
+    .panel {
+      margin: 10px;
+      border-radius: 26px;
+      background: #fff;
+      color: #000;
+      forced-color-adjust: none;
+    }
+
+    .bars {
+      padding: 22px 0 12px;
+      cursor: zoom-in;
+    }
+
+    .bars svg {
+      display: block;
+      height: clamp(96px, 15vh, 128px);
+      margin-inline: auto;
+    }
+
+    .panel-foot {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #30363d;
-      padding-bottom: 8px;
+      gap: 8px;
+      padding: 0 10px 10px 20px;
     }
 
-    .history-title {
-      font-size: 16px;
-      color: #00ffcc;
-      font-weight: bold;
+    .panel-foot .ean {
+      margin-right: auto;
+      font-size: clamp(17px, 5.4vw, 21px);
+      font-weight: 700;
     }
 
-    .header-actions {
+    .panel-foot .round {
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    .face {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      height: clamp(104px, 17vh, 150px);
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(#0086C4, #0AA3DC);
+    }
+
+    .toss {
+      position: absolute;
+      inset: 0;
+      filter: drop-shadow(0 5px 0 rgba(0, 62, 94, .24));
+    }
+
+    .toss svg {
+      position: absolute;
+    }
+
+    .face .labels {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
       display: flex;
       gap: 6px;
     }
 
-    .btn-small {
-      background: transparent;
-      padding: 4px 10px;
-      font-size: 11px;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 0;
-      box-shadow: none;
-      font-family: inherit;
-      font-weight: bold;
-      transition: all 0.2s ease;
+    .face .label {
+      padding: 3px 12px 4px;
+      border: 2px solid #fff;
+      font-size: 15px;
     }
 
-    .btn-export {
-      border: 1px solid #00bfff;
-      color: #00bfff;
+    .face .star {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 52px;
+      height: 52px;
     }
 
-    .btn-export:hover {
-      transform: none;
-      box-shadow: none;
-      background: #00bfff;
-      color: #0d1117;
+    .face .star .i {
+      width: 28px;
+      height: 28px;
     }
 
-    .btn-clear {
-      border: 1px solid #f85149;
-      color: #f85149;
-    }
+    /* ---------- New card: pinned to the thumb on phones ---------- */
 
-    .btn-clear:hover {
-      transform: none;
-      box-shadow: none;
-      background: #f85149;
-      color: #ffffff;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 300px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0d1117;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #21262d;
-    }
-
-    .history-item.starred-item {
-      border-color: #e3b341;
-      background: rgba(227, 179, 65, 0.05);
-    }
-
-    .code-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .star-indicator {
-      color: #8b949e;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    .star-indicator.active {
-      color: #e3b341;
-    }
-
-    .code-display {
-      font-weight: bold;
-      color: #ffffff;
-      font-size: 14px;
-    }
-
-    .use-count-badge {
-      font-size: 11px;
-      color: #8b949e;
-      background: #161b22;
-      padding: 2px 6px;
-      border-radius: 10px;
-      border: 1px solid #30363d;
-    }
-
-    .item-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-icon {
-      background: transparent;
-      border: 1px solid #30363d;
-      color: #c9d1d9;
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 12px;
-      cursor: pointer;
-      margin: 0;
-      box-shadow: none;
-    }
-
-    .btn-icon:hover {
-      transform: none;
-      box-shadow: none;
-      border-color: #00ffcc;
-      color: #00ffcc;
-    }
-
-    .btn-delete {
-      background: transparent;
-      border: 1px solid #30363d;
-      color: #8b949e;
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 12px;
-      cursor: pointer;
-      line-height: 1;
-      margin: 0;
-      box-shadow: none;
-    }
-
-    .btn-delete:hover {
-      transform: none;
-      box-shadow: none;
-      color: #f85149;
-      border-color: #f85149;
-      background: rgba(248, 81, 73, 0.1);
-    }
-
-    .empty-history {
-      text-align: center;
-      color: #484f58;
-      font-size: 13px;
-      padding: 10px 0;
-    }
-
-    /* Modal Base Styling */
-    .modal-overlay {
-      display: none;
+    .cta {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(3px);
-      z-index: 999;
-      justify-content: center;
+      z-index: 2;
+      inset: auto 0 0;
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-radius: 30px 30px 0 0;
+      background: #fff;
+      box-shadow: 0 -2px 16px rgba(38, 49, 58, .08);
+    }
+
+    .cta .btn {
+      display: flex;
+      max-width: 460px;
+      margin-inline: auto;
+    }
+
+    /* ---------- Settings under the card ---------- */
+
+    .group {
+      margin-top: 16px;
+      padding: 4px 14px 4px 20px;
+      border-radius: 28px;
+      background: #fff;
+    }
+
+    .line {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 20px;
-      width: 90%;
-      max-width: 400px;
-      box-shadow: 0 0 20px rgba(0,0,0,0.8);
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #00ffcc;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .modal-text {
-      font-size: 13px;
-      color: #c9d1d9;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .modal-btn {
-      padding: 8px 16px;
-      font-size: 13px;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-      margin-top: 0;
-      box-shadow: none;
-    }
-
-    .modal-btn:hover {
-      transform: none;
-      box-shadow: none;
-    }
-
-    .modal-cancel {
-      background: #21262d;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-    }
-
-    .modal-confirm {
-      background: #f85149;
-      color: #ffffff;
-    }
-
-    /* Details Modal Custom Layout */
-    .detail-section {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .detail-row {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      border-bottom: 1px solid #21262d;
-      padding-bottom: 8px;
+      gap: 8px;
+      padding: 12px 0;
     }
 
-    .detail-label {
-      color: #8b949e;
+    .line + .line {
+      border-top: 1px solid var(--line);
     }
 
-    .tag-chips {
+    .line b {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .line small {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .stepper {
       display: flex;
+      height: 44px;
+      border: 2px solid var(--blue-strong);
+      border-radius: 999px;
+      color: var(--blue-text);
+    }
+
+    .stepper button {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      border-radius: 999px;
+    }
+
+    .stepper button:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .stepper input {
+      width: 3ch;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-inner-spin-button,
+    .stepper input::-webkit-outer-spin-button {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .chips {
+      display: flex;
+      flex: 0 1 auto;
       gap: 6px;
     }
 
     .chip {
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: 4px;
-      border: 1px solid #30363d;
-      background: #0d1117;
-      color: #8b949e;
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 17px;
+      border-radius: 999px;
+      background: var(--page);
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color .2s, transform .15s;
+    }
+
+    /* The check takes its room from the padding, so nothing moves when it appears */
+    .chip .i {
+      width: 15px;
+      height: 15px;
+      margin-right: 3px;
+      stroke-width: 3.5;
+    }
+
+    .chip[aria-pressed="true"] {
+      padding: 0 8px;
+    }
+
+    .chip[aria-pressed="false"] .i {
+      display: none;
+    }
+
+    #tagPremium[aria-pressed="true"] {
+      background: var(--gold);
+    }
+
+    #tagAirmiles[aria-pressed="true"] {
+      background: var(--blue-tint);
+      color: var(--blue-text);
+    }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--page);
+    }
+
+    .segmented::before {
+      content: "";
+      position: absolute;
+      inset: 4px 50% 4px 4px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(38, 49, 58, .2);
+      transition: transform .22s cubic-bezier(.3, .9, .3, 1);
+    }
+
+    .segmented[data-mode="extended"]::before {
+      transform: translateX(100%);
+    }
+
+    .segmented label {
+      position: relative;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .chip.active-airmiles {
-      background: rgba(255, 165, 0, 0.2);
-      color: #ffa500;
-      border-color: #ffa500;
+    .segmented input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
     }
 
-    .chip.active-premium {
-      background: rgba(0, 255, 204, 0.2);
-      color: #00ffcc;
-      border-color: #00ffcc;
+    .segmented span {
+      display: grid;
+      place-items: center;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
-    .use-counter {
+    .segmented input:checked + span {
+      color: var(--blue-text);
+    }
+
+    .segmented input:focus-visible + span {
+      outline: 3px solid var(--ink);
+    }
+
+    /* ---------- Your cards ---------- */
+
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cards h2 {
+      margin: 30px 4px 12px;
+    }
+
+    .cards h2 span {
+      margin-left: 4px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .list {
+      overflow: hidden;
+      padding: 0;
+      border-radius: 28px;
+      background: #fff;
+      list-style: none;
+    }
+
+    .row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      padding-right: 8px;
+      transition: background-color .2s;
     }
 
-    .counter-input {
-      width: 50px;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      color: #ffffff;
-      text-align: center;
-      padding: 4px;
-      border-radius: 4px;
-      font-family: inherit;
+    .row + .row {
+      border-top: 1px solid var(--line);
     }
 
-    .btn-step {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #c9d1d9;
-      border-radius: 4px;
-      width: 26px;
-      height: 26px;
-      cursor: pointer;
-      font-weight: bold;
+    .row.is-on {
+      background: var(--blue-tint);
     }
 
-    .btn-reuse {
+    .row.is-on .thumb,
+    .row.is-on .label-airmiles {
+      background: #fff;
+    }
+
+    .row-main {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 12px 0 12px 12px;
+      text-align: left;
+    }
+
+    .row-main:focus-visible {
+      outline-offset: -4px;
+      border-radius: 28px;
+    }
+
+    .row .round {
+      background: none;
+      color: var(--muted);
+    }
+
+    .row .star[aria-pressed="true"] {
+      color: var(--orange);
+    }
+
+    .row .ean {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 6px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .thumb {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex: none;
+      border-radius: 18px;
+    }
+
+    .thumb svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .tint-green { background: #E0F1E6; }
+    .tint-blue { background: #DDF1F6; }
+    .tint-peach { background: #FFE8D1; }
+
+    .more {
       width: 100%;
-      background: linear-gradient(145deg, #00ffcc, #00bfff);
-      color: #0d1117;
-      font-weight: bold;
-      padding: 10px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
+      min-height: 54px;
+      border-top: 1px solid var(--line);
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+
+    .more:focus-visible {
+      outline-offset: -4px;
+      border-radius: 28px;
+    }
+
+    .empty {
+      margin-top: 16px;
+      padding: 28px 24px 30px;
+      border-radius: 28px;
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty b {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tools .btn {
+      flex: 1;
+      padding: 0 12px;
+    }
+
+    .foot {
+      padding: 28px 8px 8px;
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .foot a {
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+
+    /* ---------- Sheets ---------- */
+
+    dialog {
+      max-width: none;
+      max-height: none;
+      padding: 0;
+      border: 0;
+      background: #fff;
+      color: inherit;
+    }
+
+    dialog::backdrop {
+      background: rgba(24, 36, 45, .5);
+    }
+
+    .sheet {
+      inset: auto 0 0;
+      width: 100%;
+      max-height: 85vh;
+      margin: 0;
+      overflow-y: auto;
+      border-radius: 36px 36px 0 0;
+    }
+
+    .sheet-body {
+      padding: 14px 20px calc(20px + var(--safe-bottom));
+    }
+
+    .sheet-body::before {
+      content: "";
+      display: block;
+      width: 44px;
+      height: 5px;
+      margin: 0 auto 18px;
+      border-radius: 999px;
+      background: #D3DCE2;
+    }
+
+    .sheet p {
+      color: var(--muted);
+    }
+
+    .sheet .btn {
+      margin-top: 10px;
+    }
+
+    .facts {
+      display: grid;
+      gap: 18px;
+      margin: 18px 0 14px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .facts li {
+      display: flex;
+      gap: 14px;
+    }
+
+    .facts b {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* ---------- Full screen for the scanner ---------- */
+
+    .scan {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      forced-color-adjust: none;
+    }
+
+    .scan-body {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      height: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .scan .code {
+      align-self: center;
+      color: #000;
+      text-align: center;
+    }
+
+    .scan .code svg {
+      display: block;
+      height: min(230px, 42vh);
+      margin: 0 auto 18px;
+    }
+
+    .scan .ean {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .scan-actions {
+      display: grid;
+      gap: 10px;
+      width: min(100% - 32px, 460px);
+      margin-inline: auto;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    /* ---------- Toast ---------- */
+
+    .toast {
+      position: fixed;
+      z-index: 3;
+      left: 50%;
+      bottom: calc(98px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      min-height: 50px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: #2F2F2F;
+      color: #fff;
+      visibility: hidden;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity .2s, transform .2s, visibility .2s;
+    }
+
+    .toast.is-up {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast button {
+      height: 44px;
+      margin-right: -14px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: #7FD6F5;
+      font-weight: 700;
+    }
+
+    .toast :focus-visible {
+      outline-color: #7FD6F5;
+      outline-offset: -4px;
+    }
+
+    /* ---------- Wider screens ---------- */
+
+    @media (hover: hover) {
+      .btn-main:hover { background: #0084B8; }
+      .btn-soft:hover,
+      .panel-foot .round:hover,
+      .chip[aria-pressed="false"]:hover { background: #E7EDF1; }
+      .tools .btn:hover,
+      .top .round:hover { background: var(--blue-tint); }
+      .row:not(.is-on):hover { background: #F8FAFB; }
+      .row .round:hover { background: rgba(38, 49, 58, .07); }
+      .stepper button:not(:disabled):hover { background: var(--blue-tint); }
+    }
+
+    @media (max-width: 359px) {
+      .chips {
+        flex: 1 0 100%;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .sheet {
+        inset: 0;
+        width: 440px;
+        height: fit-content;
+        margin: auto;
+        border-radius: 36px;
+      }
+
+      .sheet-body {
+        padding: 28px 28px 24px;
+      }
+
+      .sheet-body::before {
+        display: none;
+      }
+    }
+
+    /* Enough room, or too little height, to pin a bar: let the button sit under the card */
+    @media (min-width: 900px), (max-height: 480px) {
+      main {
+        padding-bottom: 40px;
+      }
+
+      .cta {
+        position: static;
+        margin-top: 18px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      .cta .btn {
+        max-width: none;
+      }
+
+      .toast {
+        bottom: 28px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      .scan-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 900px) {
+      /* Stops the page jumping sideways when a sheet hides the scrollbar */
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      html:has(.scan[open]) body {
+        background: #fff;
+      }
+
+      .wrap {
+        width: min(100% - 64px, 1000px);
+      }
+
+      .top {
+        padding: 28px 0 24px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+
+      .cards > :first-child h2,
+      .cards > [hidden]:first-child + * h2,
+      .empty {
+        margin-top: 0;
+      }
+    }
+
+    /* Only pin the card where all of its controls fit in view */
+    @media (min-width: 900px) and (min-height: 700px) {
+      .stage {
+        position: sticky;
+        top: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+
+      .sheet {
+        transform: translateY(40px);
+        opacity: 0;
+        transition: transform .26s cubic-bezier(.2, .8, .2, 1), opacity .2s, overlay .26s allow-discrete, display .26s allow-discrete;
+      }
+
+      .sheet[open] {
+        transform: none;
+        opacity: 1;
+      }
+
+      @starting-style {
+        .sheet[open] {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+
+    /* Windows high contrast drops background colours, so draw the shapes with lines */
+    @media (forced-colors: active) {
+      .btn,
+      .chip,
+      .segmented,
+      .segmented input:checked + span,
+      .group,
+      .list,
+      .sheet {
+        border: 1px solid;
+      }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 </head>
 <body>
-  <h1>Bonuskaart</h1>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Line icons -->
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M20 10.5A8.2 8.2 0 0 0 5.2 7.3L4 8.8M4 4v4.8h4.8M4 13.5a8.2 8.2 0 0 0 14.8 3.2l1.2-1.5M20 20v-4.8h-4.8"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="3.5"/><path d="M15 5.8A2.5 2.5 0 0 0 12.5 3.5H7A3.5 3.5 0 0 0 3.5 7v5.5A2.5 2.5 0 0 0 5.8 15"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3.5 8V6.5a3 3 0 0 1 3-3H8M16 3.5h1.5a3 3 0 0 1 3 3V8M20.5 16v1.5a3 3 0 0 1-3 3H16M8 20.5H6.5a3 3 0 0 1-3-3V16M8.5 8.5v7M12 8.5v7M15.5 8.5v7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5M12 7.8v.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l.7 10.8A2.4 2.4 0 0 0 9.6 20h4.8a2.4 2.4 0 0 0 2.4-2.2L17.5 7M10.3 11v5M13.7 11v5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.8L12 15.2l4.5-4.4M5 19.8h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></symbol>
+    <symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5a7.5 7.5 0 1 0 0 11M3.5 10.3h9.5M3.5 13.7h9.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3.5"/><path d="M11 17.8h2"/></symbol>
 
-  <!-- Array Selector Toggle -->
-  <div class="toggle-container">
-    <button id="btnLegacy" class="toggle-btn active" onclick="setArrayMode('legacy')">Legacy Prefixes</button>
-    <button id="btnExtended" class="toggle-btn" onclick="setArrayMode('extended')">Extended Prefixes</button>
-  </div>
+    <!-- Groceries: the last digit of a card number picks one, so cards are easy to tell apart -->
+    <symbol id="p0" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7900"/><circle cx="32" cy="32" r="24.5" fill="#FFE7CB"/><circle cx="32" cy="32" r="12" fill="none" stroke="#FF9B2F" stroke-width="20" stroke-dasharray="7.6 1.825"/></symbol>
+    <symbol id="p1" viewBox="0 0 64 64"><g transform="rotate(-32 32 34)"><path d="M3 34c0-3 3-4.2 6-6C14 20 22 16 32 16s18 4 23 12c3 1.8 6 3 6 6s-3 4.2-6 6c-5 8-13 12-23 12S14 48 9 40c-3-1.8-6-3-6-6z" fill="#FFD21F"/><path d="M16 29c4-5 9-7.5 15-7.7" fill="none" stroke="#FFF1A8" stroke-width="4" stroke-linecap="round"/><path d="M19 45c9 4.5 21 3.5 28-4" fill="none" stroke="#F5B400" stroke-width="3.5" stroke-linecap="round"/></g><path d="M44 13c2-8 9-11 16-10 0 8-6 13-14 12z" fill="#5DAA3A"/></symbol>
+    <symbol id="p2" viewBox="0 0 64 64"><path d="M32 13c17-5 29 6 29 21 0 16-13 27-29 27S3 50 3 34C3 19 15 8 32 13z" fill="#EA3B2E"/><path d="M11 34c.5-6 3-9.5 7-11.5" fill="none" stroke="#FF8B7A" stroke-width="4" stroke-linecap="round"/><g fill="#4A9A34"><path d="M32 13c-5 1-6 8-4.5 14.5.4 1.6 1.9 1.7 2.7.3C33 23 36 18 32 13z"/><path d="M32 13c-6-3-13 0-17.5 5-1 1.2-.4 2.5 1.2 2.5C22 20.5 29 20 32 13z"/><path d="M32 13c6-3 13 0 17.5 5 1 1.2.4 2.5-1.2 2.5C42 20.5 35 20 32 13z"/><path d="M32 13c5 .5 8.5 7 9 13 .1 1.6-1.4 2.2-2.5 1C34.5 22.5 30 18 32 13z"/></g><path d="M32 14c0-4 1-7.5 3.5-10.5" fill="none" stroke="#3C8229" stroke-width="4.5" stroke-linecap="round"/></symbol>
+    <symbol id="p3" viewBox="0 0 64 64"><path d="M32 2c8 0 11.5 7 13.5 14C48 24.5 56 29 56 41c0 12.5-11 21-24 21S8 53.5 8 41c0-12 8-16.5 10.5-25C20.5 9 24 2 32 2z" fill="#3F7A35"/><path d="M32 7.5c5 0 7.5 5 9 10.5 2.6 9.5 10 12.5 10 23C51 50.5 42.5 57 32 57s-19-6.5-19-16c0-10.5 7.4-13.5 10-23 1.5-5.5 4-10.5 9-10.5z" fill="#DCEB8E"/><circle cx="32" cy="41" r="11" fill="#9A5B2C"/><path d="M26 38.5c1-2.3 2.7-3.7 5-4.2" fill="none" stroke="#C98A56" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="p4" viewBox="0 0 64 64"><path d="M32 13c14-6 26 1 26 14 0 15-14 34-26 34S6 42 6 27C6 14 18 7 32 13z" fill="#E8283F"/><g fill="#FFD9A0"><ellipse cx="18" cy="28" rx="1.9" ry="2.8"/><ellipse cx="32" cy="30" rx="1.9" ry="2.8"/><ellipse cx="46" cy="28" rx="1.9" ry="2.8"/><ellipse cx="25" cy="40" rx="1.9" ry="2.8"/><ellipse cx="39" cy="40" rx="1.9" ry="2.8"/><ellipse cx="32" cy="50.5" rx="1.9" ry="2.8"/></g><path d="M32 20c-3.5 2.5-8 2.5-12-.5-2.5 0-5-1.5-7-5 5-3.5 10-4 14-2.5L30 3h4l3 9c4-1.5 9-1 14 2.5-2 3.5-4.5 5-7 5-4 3-8.5 3-12 .5z" fill="#4A9A34"/></symbol>
+    <symbol id="p5" viewBox="0 0 64 64"><path d="M40 22C38 14 41 7 46 3c3 4 3.5 9 2 14 4-5 9-7.5 14-6.5-.5 5-4 9.5-9.5 11.5 3 0 6 1 8.5 3.5C56 30 48 30 41 25z" fill="#4A9A34"/><path d="M24 21c6-5.5 15-5 20 .5s5.5 13-.5 19C35 48.5 17 59 6.5 61.5c-3 .7-4.7-1-4-4C5 47 15.5 29 24 21z" fill="#FF8A1F"/><path d="M27 28l6 6M19 38l5 5M31 39.5l4 4" fill="none" stroke="#DB6400" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="p6" viewBox="0 0 64 64"><path d="M46 14c8 6 7.5 17 1 26C39 51.5 27 62 15.5 61.5 6 61 1.5 53 3 44.5 5 33 16 31.5 24 25c5.5-4.5 9-8 13-11 3-2.2 6.5-2 9 0z" fill="#66308F"/><path d="M12 47c.5-4.5 4-7.5 9-10.5" fill="none" stroke="#A273C6" stroke-width="4" stroke-linecap="round"/><path d="M50.5 15.5L57 7.5c1.5-1.8-1.7-5-3.7-3.6L45 9.5c-6-2-12.5.5-15.5 6 4 .3 7 1.7 9 4.3 1 3 3.3 5 6.5 5.7 2.5 2.3 3.7 5.3 3.5 9 6-3.5 7.5-12 2-19z" fill="#5DAA3A"/></symbol>
+    <symbol id="p7" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#8A6236"/><circle cx="32" cy="32" r="25.5" fill="#8FCB3C"/><circle cx="32" cy="32" r="19" fill="#A9DB58"/><ellipse cx="32" cy="32" rx="8" ry="7" fill="#F2F9DC"/><circle cx="32" cy="32" r="13.5" fill="none" stroke="#2B3A1C" stroke-width="3.8" stroke-linecap="round" stroke-dasharray=".1 7.611"/></symbol>
+    <symbol id="p8" viewBox="0 0 64 64"><path d="M4 32L41 10c10 1 18 8.5 19 19v3z" fill="#FFE07A" stroke="#FFE07A" stroke-width="4" stroke-linejoin="round"/><path d="M4 32h56v20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#FFC21F" stroke="#FFC21F" stroke-width="4" stroke-linejoin="round"/><g fill="#EE9E00"><circle cx="19" cy="43" r="5.5"/><circle cx="37" cy="47.5" r="3.5"/><circle cx="49" cy="40.5" r="4.5"/></g><ellipse cx="39" cy="22" rx="5.5" ry="3.5" fill="#F5C23A"/></symbol>
+    <symbol id="p9" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#B9692A"/><circle cx="32" cy="32" r="25.5" fill="#E3A04F"/><path d="M14 14l36 36M7.5 24.5l32 32M24.5 7.5l32 32M50 14L14 50M56.5 24.5l-32 32M39.5 7.5l-32 32" stroke="#B9692A" stroke-width="3" fill="none"/><circle cx="32" cy="32" r="27.2" fill="none" stroke="#C77A35" stroke-width="3.6"/></symbol>
+  </svg>
 
-  <svg id="barcode"></svg>
-  <button class="action-btn" onclick="generateBonuskaart()">Renew</button>
-
-  <!-- History Log Section -->
-  <div class="history-container">
-    <div class="history-header">
-      <span class="history-title">Generated History</span>
-      <div class="header-actions">
-        <button class="btn-small btn-export" onclick="exportJSON()">Export JSON</button>
-        <button class="btn-small btn-clear" onclick="confirmClearAll()">Clear All</button>
-      </div>
+  <header class="top wrap">
+    <svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="15" fill="#00ADE6"/><rect x="8" y="11" width="28" height="22" rx="6" fill="#fff"/><path d="M13 16v12M17 16v12M22.5 16v12M27 16v12M31 16v12" stroke="#26313A" stroke-width="2" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Bonuskaart</h1>
+      <p>Unofficial generator</p>
     </div>
-    <div id="historyList" class="history-list"></div>
-  </div>
+    <button class="round" id="openInfo" aria-label="Good to know" title="Good to know"><svg class="i"><use href="#i-info"/></svg></button>
+  </header>
 
-  <!-- Confirmation Modal -->
-  <div id="confirmModal" class="modal-overlay">
-    <div class="modal-box">
-      <div class="modal-title" id="modalTitle">Confirm Action</div>
-      <div class="modal-text" id="modalText">Are you sure you want to proceed?</div>
-      <div class="modal-actions">
-        <button class="modal-btn modal-cancel" onclick="closeModal('confirmModal')">Cancel</button>
-        <button class="modal-btn modal-confirm" id="modalConfirmBtn">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Entry Detail/Edit Modal -->
-  <div id="detailModal" class="modal-overlay">
-    <div class="modal-box">
-      <div class="modal-title" id="detailCodeDisplay">Code Options</div>
-      <div class="detail-section">
-        <div class="detail-row">
-          <span class="detail-label">Star / Favorite:</span>
-          <span id="detailStarBtn" class="star-indicator" style="font-size:20px;">★</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Attributes:</span>
-          <div class="tag-chips">
-            <span id="chipAirmiles" class="chip">Air Miles</span>
-            <span id="chipPremium" class="chip">Premium</span>
+  <main class="layout wrap">
+    <section class="stage" aria-label="Card on screen">
+      <div class="card" id="card">
+        <div class="panel">
+          <div class="bars" id="bars"><svg id="barcode" role="img" preserveAspectRatio="none" shape-rendering="crispEdges"></svg></div>
+          <div class="panel-foot">
+            <span class="ean" id="number"></span>
+            <button class="round" id="copyNumber" aria-label="Copy number" title="Copy number"><svg class="i"><use href="#i-copy"/></svg></button>
+            <button class="round" id="openScan" aria-label="Show full screen for scanning" title="Full screen for scanning"><svg class="i"><use href="#i-scan"/></svg></button>
           </div>
         </div>
-        <div class="detail-row">
-          <span class="detail-label">Times Used:</span>
-          <div class="use-counter">
-            <button class="btn-step" onclick="adjustUseCount(-1)">-</button>
-            <input type="number" id="detailUseInput" class="counter-input" min="0" onchange="manualUseCountChange(this.value)">
-            <button class="btn-step" onclick="adjustUseCount(1)">+</button>
+        <div class="face">
+          <div class="toss" id="toss" aria-hidden="true"></div>
+          <div class="labels" id="labels"></div>
+          <button class="round star" id="starCard" aria-label="Favourite" title="Favourite"><svg class="i"><use href="#i-star"/></svg></button>
+        </div>
+      </div>
+
+      <div class="cta">
+        <button class="btn btn-main" id="newCard"><svg class="i"><use href="#i-new"/></svg>New card</button>
+      </div>
+
+      <div class="group">
+        <div class="line">
+          <b id="usesLabel">Times used</b>
+          <div class="stepper" role="group" aria-labelledby="usesLabel">
+            <button id="usesDown" aria-label="One less"><svg class="i"><use href="#i-minus"/></svg></button>
+            <input type="number" id="uses" min="0" inputmode="numeric" aria-labelledby="usesLabel">
+            <button id="usesUp" aria-label="One more"><svg class="i"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+        <div class="line">
+          <b id="tagsLabel">Cost extra?</b>
+          <div class="chips" role="group" aria-labelledby="tagsLabel">
+            <button class="chip" id="tagPremium"><svg class="i"><use href="#i-check"/></svg>Premium</button>
+            <button class="chip" id="tagAirmiles"><svg class="i"><use href="#i-check"/></svg>Air Miles</button>
           </div>
         </div>
       </div>
-      <button class="btn-reuse" onclick="reuseCurrentDetailCode()">Use / Render Barcode</button>
-      <div style="margin-top: 10px; text-align: center;">
-        <button class="btn-small btn-clear" style="border:none;" onclick="closeModal('detailModal')">Close</button>
+
+      <div class="group">
+        <div class="line">
+          <div>
+            <b id="modeLabel">Prefixes</b>
+            <small id="modeInfo"></small>
+          </div>
+          <div class="segmented" id="mode" role="radiogroup" aria-labelledby="modeLabel">
+            <label><input type="radio" name="mode" value="legacy"><span>Legacy</span></label>
+            <label><input type="radio" name="mode" value="extended"><span>Extended</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards" id="cards" aria-label="Your cards">
+      <div id="favouritesBlock">
+        <h2>Favourites</h2>
+        <ul class="list" id="favourites"></ul>
+      </div>
+      <div id="recentBlock">
+        <h2>Recent <span id="recentCount"></span></h2>
+        <ul class="list" id="recent"></ul>
+      </div>
+      <div class="empty" id="empty">
+        <b>No cards here yet</b>
+        New cards are kept here, so you can go back to a good one.
+      </div>
+      <div class="tools" id="tools">
+        <button class="btn" id="exportCards"><svg class="i"><use href="#i-down"/></svg>Export JSON</button>
+        <button class="btn" id="openClear"><svg class="i"><use href="#i-trash"/></svg>Clear all</button>
+      </div>
+      <footer class="foot">
+        Not affiliated with Albert Heijn. For educational purposes only.<br>
+        <a href="https://github.com/skaffa/albert-heijn-bonuskaart-generator">Source on GitHub</a>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="sheet" id="infoSheet" aria-labelledby="infoTitle">
+    <div class="sheet-body">
+      <h2 id="infoTitle" tabindex="-1" autofocus>Good to know</h2>
+      <ul class="facts">
+        <li>
+          <span class="thumb tint-blue"><svg class="i"><use href="#i-scan"/></svg></span>
+          <div><b>The number is random</b><p>It follows the Bonuskaart format: an EAN-13 barcode that starts with 26, using known prefixes.</p></div>
+        </li>
+        <li>
+          <span class="thumb tint-peach"><svg class="i"><use href="#i-euro"/></svg></span>
+          <div><b>It can cost a little extra</b><p>A number may belong to a Premium member. You then pay a bit more, in their favour. Tag that card and take a new one.</p></div>
+        </li>
+        <li>
+          <span class="thumb tint-green"><svg class="i"><use href="#i-phone"/></svg></span>
+          <div><b>Your cards stay on this device</b><p>They are saved in this browser only. Export them if you want a copy.</p></div>
+        </li>
+      </ul>
+      <button class="btn btn-main" data-close>Got it</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="clearSheet" aria-labelledby="clearTitle">
+    <div class="sheet-body">
+      <h2 id="clearTitle" tabindex="-1" autofocus>Clear your cards?</h2>
+      <p id="clearText"></p>
+      <button class="btn btn-main" id="clearRest"></button>
+      <button class="btn btn-soft btn-danger" id="clearAll"></button>
+      <button class="btn btn-soft" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog class="scan" id="scanScreen" aria-label="Barcode, full screen">
+    <div class="scan-body">
+      <div class="code">
+        <svg id="scanBarcode" role="img" preserveAspectRatio="none" shape-rendering="crispEdges"></svg>
+        <span class="ean" id="scanNumber"></span>
+      </div>
+      <div class="scan-actions">
+        <button class="btn btn-main" id="scanUsed"><svg class="i"><use href="#i-check"/></svg>Mark as used</button>
+        <button class="btn btn-soft" data-close>Close</button>
       </div>
     </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status">
+    <span id="toastText"></span>
+    <button id="toastUndo">Undo</button>
   </div>
+  <p class="sr" id="announce" role="status"></p>
 
   <script>
     const legacyPrefixes = [
@@ -550,31 +1189,66 @@
       [2623070, 2623095]
     ];
 
-    let currentMode = 'legacy';
-    let cardHistory = JSON.parse(localStorage.getItem('bonuskaart_history') || '[]');
-    let pendingAction = null;
-    let activeDetailIndex = null;
+    const HISTORY_KEY = 'bonuskaart_history';
+    const MODE_KEY = 'bonuskaart_mode';
+    const CURRENT_KEY = 'bonuskaart_current';
+    const RECENT_LIMIT = 6;
 
-    function setArrayMode(mode) {
-      currentMode = mode;
-      document.getElementById('btnLegacy').classList.toggle('active', mode === 'legacy');
-      document.getElementById('btnExtended').classList.toggle('active', mode === 'extended');
-      generateBonuskaart();
+    const $ = id => document.getElementById(id);
+    const icon = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let currentMode = readStorage('localStorage', MODE_KEY) === 'extended' ? 'extended' : 'legacy';
+    let cardHistory = loadHistory([]); // newest first
+    let currentCode = '';
+    let showAllRecent = false;
+
+    /* ---------- Storage ---------- */
+
+    // A browser can block storage, and then even naming localStorage throws: keep it inside the try
+    function readStorage(area, key) {
+      try { return window[area].getItem(key); } catch { return null; }
     }
 
-    function renderBarcode(fullCode) {
-      JsBarcode("#barcode", fullCode, {
-        format: "EAN13",
-        displayValue: true,
-        font: "monospace",
-        fontSize: 20,
-        lineColor: "#000000",
-        background: "#ffffff",
-        width: 2,
-        height: 120,
-        margin: 10
+    function writeStorage(area, key, value) {
+      try { window[area].setItem(key, value); } catch { }
+    }
+
+    function loadHistory(fallback) {
+      try {
+        const saved = JSON.parse(readStorage('localStorage', HISTORY_KEY));
+        return Array.isArray(saved) ? saved.filter(card => /^\d{13}$/.test(card?.code)) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    // Every change goes through here. Reading first keeps cards that another tab has added.
+    function updateHistory(change) {
+      cardHistory = loadHistory(cardHistory);
+      change();
+      writeStorage('localStorage', HISTORY_KEY, JSON.stringify(cardHistory));
+      render();
+    }
+
+    function newEntry(code) {
+      return { code, airmiles: false, premium: false, starred: false, uses: 0, added: new Date().toISOString() };
+    }
+
+    const findCard = code => cardHistory.find(card => card.code === code);
+
+    function addUse(code, step) {
+      editCard(code, card => { card.uses = Math.max(0, (card.uses || 0) + step); });
+    }
+
+    function editCard(code, change) {
+      updateHistory(() => {
+        if (!findCard(code)) cardHistory.unshift(newEntry(code));
+        change(findCard(code));
       });
     }
+
+    /* ---------- Generating ---------- */
 
     function generateBonuskaart() {
       const activeArray = currentMode === 'legacy' ? legacyPrefixes : extendedPrefixes;
@@ -597,175 +1271,331 @@
       const checkDigit = (10 - (total % 10)) % 10;
       const fullCode = partial + checkDigit;
 
-      renderBarcode(fullCode);
-
-      if (!cardHistory.some(item => item.code === fullCode)) {
-        cardHistory.unshift({
-          code: fullCode,
-          airmiles: false,
-          premium: false,
-          starred: false,
-          uses: 0
-        });
-        saveHistory();
-      }
-      renderHistory();
-    }
-
-    function openDetails(index) {
-      activeDetailIndex = index;
-      const item = cardHistory[index];
-
-      document.getElementById('detailCodeDisplay').innerText = item.code;
-      
-      const starBtn = document.getElementById('detailStarBtn');
-      starBtn.className = `star-indicator ${item.starred ? 'active' : ''}`;
-      starBtn.onclick = () => {
-        item.starred = !item.starred;
-        saveHistory();
-        openDetails(index);
-        renderHistory();
-      };
-
-      const chipAirmiles = document.getElementById('chipAirmiles');
-      chipAirmiles.className = `chip ${item.airmiles ? 'active-airmiles' : ''}`;
-      chipAirmiles.onclick = () => {
-        item.airmiles = !item.airmiles;
-        saveHistory();
-        openDetails(index);
-        renderHistory();
-      };
-
-      const chipPremium = document.getElementById('chipPremium');
-      chipPremium.className = `chip ${item.premium ? 'active-premium' : ''}`;
-      chipPremium.onclick = () => {
-        item.premium = !item.premium;
-        saveHistory();
-        openDetails(index);
-        renderHistory();
-      };
-
-      document.getElementById('detailUseInput').value = item.uses || 0;
-      document.getElementById('detailModal').classList.add('active');
-    }
-
-    function adjustUseCount(delta) {
-      if (activeDetailIndex === null) return;
-      const item = cardHistory[activeDetailIndex];
-      item.uses = Math.max(0, (item.uses || 0) + delta);
-      document.getElementById('detailUseInput').value = item.uses;
-      saveHistory();
-      renderHistory();
-    }
-
-    function manualUseCountChange(val) {
-      if (activeDetailIndex === null) return;
-      const parsed = parseInt(val, 10);
-      cardHistory[activeDetailIndex].uses = isNaN(parsed) ? 0 : Math.max(0, parsed);
-      saveHistory();
-      renderHistory();
-    }
-
-    function reuseCurrentDetailCode() {
-      if (activeDetailIndex === null) return;
-      const item = cardHistory[activeDetailIndex];
-      item.uses = (item.uses || 0) + 1;
-      renderBarcode(item.code);
-      saveHistory();
-      renderHistory();
-      closeModal('detailModal');
-    }
-
-    function confirmDeleteOne(index) {
-      const code = cardHistory[index].code;
-      showConfirmModal('Delete Entry', `Are you sure you want to delete ${code}?`, () => {
-        cardHistory.splice(index, 1);
-        saveHistory();
-        renderHistory();
+      updateHistory(() => {
+        if (!findCard(fullCode)) cardHistory.unshift(newEntry(fullCode));
       });
+      showCard(fullCode);
     }
 
-    function confirmClearAll() {
-      if (cardHistory.length === 0) return;
-      showConfirmModal('Clear Entire History', 'Are you sure you want to delete all entries?', () => {
-        cardHistory = [];
-        saveHistory();
-        renderHistory();
-      });
+    /* ---------- Barcode ---------- */
+
+    const LEFT = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+    const PARITY = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+
+    // The 95 bars and gaps of an EAN-13 code, as a string of 1s and 0s
+    function encodeEAN13(code) {
+      const invert = bits => bits.replace(/./g, bit => 1 - bit);
+      const mirror = bits => [...bits].reverse().join('');
+      const parity = PARITY[code[0]];
+      const left = [...code.slice(1, 7)].map((digit, i) => parity[i] === 'L' ? LEFT[digit] : mirror(invert(LEFT[digit])));
+      const right = [...code.slice(7)].map(digit => invert(LEFT[digit]));
+      return `101${left.join('')}01010${right.join('')}101`;
     }
 
-    function showConfirmModal(title, text, action) {
-      document.getElementById('modalTitle').innerText = title;
-      document.getElementById('modalText').innerText = text;
-      pendingAction = action;
-      document.getElementById('confirmModal').classList.add('active');
+    function drawBarcode(svg, code) {
+      const bars = [...encodeEAN13(code).matchAll(/1+/g)].map(run => `M${run.index} 0h${run[0].length}v1h-${run[0].length}z`);
+      svg.setAttribute('viewBox', '0 0 95 1');
+      svg.setAttribute('aria-label', `Barcode ${code}`);
+      svg.innerHTML = `<path d="${bars.join('')}"/>`;
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
-      if (id === 'confirmModal') pendingAction = null;
-      if (id === 'detailModal') activeDetailIndex = null;
+    // Whole screen pixels per bar keeps every edge sharp. 117 = the code plus the blank margin a scanner needs.
+    function fitBarcode(svg, room) {
+      const pixels = window.devicePixelRatio || 1;
+      svg.style.width = Math.max(1, Math.floor(Math.min(room / 117, 4) * pixels)) / pixels * 95 + 'px';
     }
 
-    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-      if (pendingAction) pendingAction();
-      closeModal('confirmModal');
-    });
-
-    function exportJSON() {
-      if (cardHistory.length === 0) {
-        alert("History is empty. Nothing to export.");
-        return;
-      }
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cardHistory, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `bonuskaart_history_${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+    function fitBarcodes() {
+      fitBarcode($('barcode'), $('bars').clientWidth);
+      fitBarcode($('scanBarcode'), document.documentElement.clientWidth);
     }
 
-    function saveHistory() {
-      localStorage.setItem('bonuskaart_history', JSON.stringify(cardHistory));
+    /* ---------- Showing a card ---------- */
+
+    // Grouped like the digits under a printed barcode. Margins, not spaces, so selecting it copies 13 plain digits.
+    const formatCode = code => `${code[0]}<span>${code.slice(1, 7)}</span><span>${code.slice(7)}</span>`;
+
+    const groceryOf = code => Number(code[12]);
+    const TINTS = ['peach', 'blue', 'green', 'green', 'peach', 'green', 'peach', 'green', 'blue', 'peach'];
+
+    // Where the groceries land on the card: left %, top %, size in px
+    const SPOTS = [[2, 66, 92], [20, 20, 58], [36, 80, 78], [53, 28, 64], [70, 82, 84], [85, 14, 58], [101, 62, 88]];
+
+    const tagLabels = card =>
+      (card.premium ? '<span class="label label-premium">Premium</span>' : '') +
+      (card.airmiles ? '<span class="label label-airmiles">Air Miles</span>' : '');
+
+    function showCard(code) {
+      currentCode = code;
+      writeStorage('sessionStorage', CURRENT_KEY, code);
+
+      drawBarcode($('barcode'), code);
+      drawBarcode($('scanBarcode'), code);
+      $('number').innerHTML = $('scanNumber').innerHTML = formatCode(code);
+      $('toss').innerHTML = SPOTS.map(([x, y, size], i) => `
+        <svg width="${size}" height="${size}" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${(code[i + 5] * 30 + i * 40) % 100 - 50}deg)"><use href="#p${groceryOf(code)}"/></svg>`).join('');
+      $('announce').textContent = `Card ending in ${code.slice(-4)} on screen`;
+
+      render();
+      if ($('card').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+      dealCard();
+    }
+
+    // Rises instead of sliding in from the side: past the screen edge, phones widen the whole page to fit it
+    function dealCard() {
+      if (reducedMotion.matches) return;
+      $('card').animate(
+        [{ transform: 'translateY(32px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 300, easing: 'cubic-bezier(.2, .9, .3, 1)' });
+      [...$('toss').children].forEach((piece, i) => piece.animate(
+        [{ scale: 0 }, { scale: 1.12, offset: .7 }, { scale: 1 }],
+        { duration: 360, delay: 60 + i * 30, fill: 'backwards', easing: 'ease-out' }));
+    }
+
+    /* ---------- Rendering ---------- */
+
+    function render() {
+      const card = findCard(currentCode) || newEntry(currentCode);
+      const uses = card.uses || 0;
+
+      $('card').classList.toggle('is-premium', !!card.premium);
+      $('labels').innerHTML = tagLabels(card);
+      $('starCard').setAttribute('aria-pressed', !!card.starred);
+      $('tagPremium').setAttribute('aria-pressed', !!card.premium);
+      $('tagAirmiles').setAttribute('aria-pressed', !!card.airmiles);
+      $('uses').value = uses;
+      $('usesDown').disabled = uses === 0;
+
+      const ranges = currentMode === 'legacy' ? legacyPrefixes : extendedPrefixes;
+      const count = ranges.reduce((sum, [first, last]) => sum + last - first + 1, 0);
+      $('modeInfo').textContent = `${count} in ${ranges.length} ranges`;
+      $('mode').dataset.mode = currentMode;
+      $('mode').querySelector(`[value="${currentMode}"]`).checked = true;
+
+      renderHistory();
     }
 
     function renderHistory() {
-      const container = document.getElementById('historyList');
-      if (cardHistory.length === 0) {
-        container.innerHTML = '<div class="empty-history">No generated cards in history.</div>';
-        return;
-      }
+      const focused = document.activeElement?.dataset.key;
+      const favourites = cardHistory.filter(card => card.starred);
+      const recent = cardHistory.filter(card => !card.starred);
+      const shown = showAllRecent ? recent : recent.slice(0, RECENT_LIMIT);
 
-      // Sort starred entries to the top
-      const sortedHistory = cardHistory.map((item, originalIndex) => ({ ...item, originalIndex }))
-        .sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0));
+      $('favouritesBlock').hidden = !favourites.length;
+      $('recentBlock').hidden = !recent.length;
+      $('empty').hidden = !!cardHistory.length;
+      $('tools').hidden = !cardHistory.length;
 
-      container.innerHTML = sortedHistory.map((item) => `
-        <div class="history-item ${item.starred ? 'starred-item' : ''}">
-          <div class="code-info">
-            <span class="star-indicator ${item.starred ? 'active' : ''}" onclick="toggleStar(${item.originalIndex})">★</span>
-            <span class="code-display">${item.code}</span>
-            <span class="use-count-badge">${item.uses || 0}x</span>
-          </div>
-          <div class="item-controls">
-            <button class="btn-icon" onclick="openDetails(${item.originalIndex})">⚙ Manage</button>
-            <button class="btn-delete" onclick="confirmDeleteOne(${item.originalIndex})" title="Delete">✕</button>
-          </div>
-        </div>
-      `).join('');
+      $('favourites').innerHTML = favourites.map(renderRow).join('');
+      $('recentCount').textContent = recent.length;
+      $('recent').innerHTML = shown.map(renderRow).join('') + (recent.length > RECENT_LIMIT
+        ? `<li><button class="more" data-do="more" data-key="more">${showAllRecent ? 'Show fewer' : `Show all ${recent.length}`}</button></li>`
+        : '');
+
+      focusKey(focused);
     }
 
-    function toggleStar(index) {
-      cardHistory[index].starred = !cardHistory[index].starred;
-      saveHistory();
-      renderHistory();
+    // Rows are redrawn on every change, so hand focus back to the same button
+    function focusKey(key) {
+      if (key) document.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
     }
 
-    window.onload = () => {
-      renderHistory();
+    function renderRow(card) {
+      const { code } = card;
+      const onScreen = code === currentCode;
+      const facts = [card.uses ? `Used ${Number(card.uses)}×` : 'Not used yet', formatDate(card.added)];
+      return `
+        <li class="row${onScreen ? ' is-on' : ''}">
+          <button class="row-main" data-do="show" data-code="${code}" data-key="show${code}"${onScreen ? ' aria-current="true"' : ''}>
+            <span class="thumb tint-${TINTS[groceryOf(code)]}"><svg><use href="#p${groceryOf(code)}"/></svg></span>
+            <span>
+              <span class="ean">${formatCode(code)}</span>
+              <span class="meta">${facts.filter(Boolean).join(' · ')} ${tagLabels(card)}</span>
+            </span>
+          </button>
+          <button class="round star" data-do="star" data-code="${code}" data-key="star${code}" aria-pressed="${!!card.starred}" aria-label="Favourite ${code}" title="Favourite">${icon('star')}</button>
+          <button class="round" data-do="remove" data-code="${code}" data-key="remove${code}" aria-label="Remove ${code}" title="Remove">${icon('trash')}</button>
+        </li>`;
+    }
+
+    // Older saved cards have no date
+    function formatDate(iso) {
+      const date = new Date(iso);
+      if (!iso || isNaN(date)) return '';
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate() - 1);
+      if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+      return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    }
+
+    /* ---------- Toast ---------- */
+
+    let toastTimer;
+
+    function toast(text, undo) {
+      $('toastText').textContent = text;
+      $('toastUndo').hidden = !undo;
+      $('toastUndo').onclick = () => {
+        undo();
+        $('toast').classList.remove('is-up');
+      };
+      $('toast').classList.add('is-up');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.remove('is-up'), undo ? 6000 : 2200);
+    }
+
+    // Removes cards, and can put them back without losing anything that changed in between
+    function removeCards(shouldGo, message) {
+      const before = loadHistory(cardHistory);
+      updateHistory(() => { cardHistory = cardHistory.filter(card => !shouldGo(card)); });
+      toast(message, () => updateHistory(() => {
+        const added = cardHistory.filter(card => !before.some(old => old.code === card.code));
+        cardHistory = [...added, ...before.map(old => findCard(old.code) || old)];
+      }));
+    }
+
+    function exportJSON() {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(cardHistory, null, 2)], { type: 'application/json' }));
+      link.download = `bonuskaart_history_${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000); // iOS asks first, and still needs the file then
+    }
+
+    /* ---------- Card controls ---------- */
+
+    $('newCard').addEventListener('click', () => {
+      if (!reducedMotion.matches) $('newCard').firstElementChild.animate([{ rotate: '0deg' }, { rotate: '180deg' }], { duration: 300, easing: 'ease-out' });
       generateBonuskaart();
-    };
+    });
+
+    $('mode').addEventListener('change', event => {
+      currentMode = event.target.value;
+      writeStorage('localStorage', MODE_KEY, currentMode);
+      generateBonuskaart();
+    });
+
+    $('copyNumber').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentCode);
+        toast('Number copied');
+      } catch {
+        getSelection().selectAllChildren($('number'));
+        toast('Press copy to finish');
+      }
+    });
+
+    $('starCard').addEventListener('click', () => {
+      editCard(currentCode, card => { card.starred = !card.starred; });
+      if (findCard(currentCode).starred) toast('Saved in Favourites');
+    });
+
+    $('tagPremium').addEventListener('click', () => editCard(currentCode, card => { card.premium = !card.premium; }));
+    $('tagAirmiles').addEventListener('click', () => editCard(currentCode, card => { card.airmiles = !card.airmiles; }));
+    $('usesUp').addEventListener('click', () => addUse(currentCode, 1));
+    $('usesDown').addEventListener('click', () => addUse(currentCode, -1));
+    $('uses').addEventListener('change', event => editCard(currentCode, card => { card.uses = Math.max(0, parseInt(event.target.value, 10) || 0); }));
+
+    /* ---------- List controls ---------- */
+
+    $('cards').addEventListener('click', event => {
+      const button = event.target.closest('[data-do]');
+      if (!button) return;
+      const { do: action, code } = button.dataset;
+      if (action === 'show') showCard(code);
+      if (action === 'star') editCard(code, card => { card.starred = !card.starred; });
+      if (action === 'remove') {
+        const row = button.closest('li');
+        const neighbour = (row.nextElementSibling || row.previousElementSibling)?.querySelector('[data-do]:last-child');
+        removeCards(card => card.code === code, 'Card removed');
+        focusKey(neighbour?.dataset.key);
+      }
+      if (action === 'more') {
+        showAllRecent = !showAllRecent;
+        renderHistory();
+      }
+    });
+
+    $('exportCards').addEventListener('click', exportJSON);
+
+    $('openClear').addEventListener('click', () => {
+      const total = cardHistory.length;
+      const favourites = cardHistory.filter(card => card.starred).length;
+      const canKeep = favourites > 0 && favourites < total;
+      const kept = favourites === 1 ? '1 favourite' : `${favourites} favourites`;
+      $('clearText').textContent = canKeep
+        ? `Keep your ${kept}, or remove all ${total} cards from this device.`
+        : `This removes ${total === 1 ? 'your only card' : `all ${total} cards`} from this device.`;
+      $('clearRest').hidden = !canKeep;
+      $('clearRest').textContent = `Keep ${kept}`;
+      $('clearAll').textContent = total === 1 ? 'Clear' : `Clear all ${total}`;
+      $('clearSheet').showModal();
+    });
+
+    $('clearRest').addEventListener('click', () => {
+      $('clearSheet').close();
+      removeCards(card => !card.starred, 'Favourites kept, rest cleared');
+    });
+
+    $('clearAll').addEventListener('click', () => {
+      $('clearSheet').close();
+      removeCards(() => true, 'All cards cleared');
+    });
+
+    /* ---------- Sheets and full screen ---------- */
+
+    let wakeLock;
+
+    // Keeps the display on while you queue
+    async function keepAwake() {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        if (!$('scanScreen').open) wakeLock.release();
+      } catch { }
+    }
+
+    function openScan() {
+      $('scanScreen').showModal();
+      fitBarcodes();
+      keepAwake();
+    }
+
+    $('openInfo').addEventListener('click', () => $('infoSheet').showModal());
+    $('openScan').addEventListener('click', openScan);
+    $('bars').addEventListener('click', openScan);
+    $('scanScreen').addEventListener('close', () => wakeLock?.release());
+
+    $('scanUsed').addEventListener('click', () => {
+      const code = currentCode;
+      $('scanScreen').close();
+      addUse(code, 1);
+      toast('Marked as used', () => addUse(code, -1));
+    });
+
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+      if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
+    }));
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && $('scanScreen').open) keepAwake();
+    });
+
+    /* ---------- Start ---------- */
+
+    window.addEventListener('resize', fitBarcodes);
+    window.addEventListener('storage', event => {
+      if (event.key !== HISTORY_KEY) return;
+      cardHistory = loadHistory(cardHistory);
+      render();
+    });
+
+    // A reload in the same tab keeps the card you had; a new visit gets a fresh one
+    const lastCode = readStorage('sessionStorage', CURRENT_KEY);
+    if (findCard(lastCode)) showCard(lastCode);
+    else generateBonuskaart();
+    fitBarcodes();
   </script>
 </body>
 </html>
