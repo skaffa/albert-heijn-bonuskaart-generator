@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+
+# The signing key. Anyone who has it can publish updates to the app.
+signing.properties
+*.keystore
